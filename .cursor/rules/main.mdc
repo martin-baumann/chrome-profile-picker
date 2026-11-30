@@ -8,5 +8,6 @@ alwaysApply: true
 |---|---|
 | /validate | `./scripts/validate.sh` |
 | /build | `./scripts/build.sh` (`--make-default` only when asked) |
+| /screenshot | `./scripts/screenshot.sh` (after visual changes to the picker) |
 
 After editing `Sources/` or `Resources/`, run `./scripts/validate.sh`.

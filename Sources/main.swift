@@ -507,6 +507,15 @@ final class Picker: NSObject, NSWindowDelegate {
         bg.blendingMode = .behindWindow
         bg.wantsLayer = true
         bg.layer?.cornerRadius = 12
+        // Behind-window blur ignores the layer's corner radius; a mask image is
+        // what actually rounds the blurred background (and the window shadow).
+        bg.maskImage = NSImage(size: NSSize(width: 25, height: 25), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 12, yRadius: 12).fill()
+            return true
+        }
+        bg.maskImage?.capInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+        bg.maskImage?.resizingMode = .stretch
         bg.layer?.masksToBounds = true
         bg.layer?.borderWidth = 0.5
         bg.layer?.borderColor = theme.rim.cgColor
@@ -628,18 +637,32 @@ final class Picker: NSObject, NSWindowDelegate {
         }
     }
 
-    func show() {
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
-        var origin = NSPoint(x: mouse.x - 20, y: mouse.y - panel.frame.height + 10)
-        if let visible = screen?.visibleFrame {
-            origin.x = min(max(origin.x, visible.minX + 8), visible.maxX - panel.frame.width - 8)
-            origin.y = min(max(origin.y, visible.minY + 8), visible.maxY - panel.frame.height - 8)
+    var size: NSSize { panel.frame.size }
+
+    /// Shows the picker at the mouse, or at `fixedOrigin` (used by the README
+    /// screenshot, which also turns off closing on outside clicks).
+    func show(at fixedOrigin: NSPoint? = nil, dismissOnOutsideClick: Bool = true) {
+        var origin: NSPoint
+        if let fixedOrigin {
+            origin = fixedOrigin
+        } else {
+            let mouse = NSEvent.mouseLocation
+            let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+            origin = NSPoint(x: mouse.x - 20, y: mouse.y - panel.frame.height + 10)
+            if let visible = screen?.visibleFrame {
+                origin.x = min(max(origin.x, visible.minX + 8), visible.maxX - panel.frame.width - 8)
+                origin.y = min(max(origin.y, visible.minY + 8), visible.maxY - panel.frame.height - 8)
+            }
         }
         panel.setFrameOrigin(origin)
         // A non-activating panel can take the keyboard without pulling you out of
         // the app you clicked in (it also works over full-screen apps).
         panel.makeKeyAndOrderFront(nil)
+        // The window shadow is computed from the drawn content; recompute it once
+        // the rounded background is on screen so the corners don't look boxy.
+        panel.display()
+        panel.invalidateShadow()
+        guard dismissOnOutsideClick else { return }
         // Clicks in other apps cancel the picker. Global monitors only see other
         // apps' events, so clicks inside the picker are unaffected.
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -710,6 +733,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--demo"), args.count > i + 2 {
+            DemoShot.run(dark: args[i + 1] == "dark", output: args[i + 2])
+            return
+        }
         _ = loadRules()  // creates the default rules file on first run
         if CommandLine.arguments.contains("--make-default") { makeDefault() }
     }

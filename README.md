@@ -2,6 +2,13 @@
 
 A tiny macOS app that sends every link you click to the right Chrome profile.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/picker-dark.png">
+    <img src="docs/picker-light.png" width="400" alt="The picker: the site's icon and address on top, then the Chrome profiles Personal, Work, Client – Acme and Side project with number keys 1 to 4, and a switch to always use the chosen profile for github.com">
+  </picture>
+</p>
+
 Set it as your default browser. When you click a link in any app (Slack, Mail,
 Messages, your editor, ...):
 

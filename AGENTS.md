@@ -6,7 +6,9 @@ User-facing docs are in `README.md`.
 
 ## Layout
 
-- `Sources/main.swift`: the whole app (AppKit, no dependencies). Sections:
+- `Sources/Demo.swift`: `--demo <dark|light> <out.png>` renders the README
+  screenshots with made-up profiles (never real Chrome data).
+- `Sources/main.swift`: the app itself (AppKit, no dependencies). Sections:
   logging, Chrome profiles (read from Chrome's `Local State`), rules, site icons
   (Chrome's `Favicons` SQLite databases, then network fallback), opening in
   Chrome, picker UI, app delegate.
@@ -20,6 +22,7 @@ User-facing docs are in `README.md`.
 |---|---|---|
 | `/validate` | `./scripts/validate.sh` | Type-checks the Swift code and lints `Info.plist`. Installs nothing. |
 | `/build` | `./scripts/build.sh` | Builds and installs to `~/Applications/Profile Picker for Chrome.app`, restarting it. `--make-default` also asks macOS to make it the default browser. |
+| `/screenshot` | `./scripts/screenshot.sh` | Regenerates `docs/picker-dark.png` and `docs/picker-light.png` (briefly shows the picker mid-screen). Run it after visual changes to the picker. |
 
 Run `./scripts/validate.sh` after every change, and `./scripts/build.sh` when the
 change should go live on this Mac.
