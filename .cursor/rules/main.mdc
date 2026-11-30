@@ -1,0 +1,12 @@
+---
+description: Project rules
+alwaysApply: true
+---
+@AGENTS.md
+
+| Command | Run |
+|---|---|
+| /validate | `./scripts/validate.sh` |
+| /build | `./scripts/build.sh` (`--make-default` only when asked) |
+
+After editing `Sources/` or `Resources/`, run `./scripts/validate.sh`.
